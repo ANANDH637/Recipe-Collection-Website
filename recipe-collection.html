@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Recipe Box</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=Work+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#F7F2E7;
+    --card:#FFFDF8;
+    --ink:#26362A;
+    --ink-soft:#5B6A5C;
+    --mustard:#C99A3B;
+    --mustard-deep:#A87B24;
+    --rust:#A8461F;
+    --line:#DCD3BE;
+    --shadow: 2px 3px 0 rgba(38,54,42,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);font-family:'Work Sans',sans-serif;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(38,54,42,0.045) 1px, transparent 0);
+    background-size: 22px 22px;
+  }
+  .wrap{max-width:1100px;margin:0 auto;padding:0 24px 80px;}
+
+  /* Header */
+  header{padding:56px 0 28px;text-align:center;position:relative;}
+  .eyebrow{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--mustard-deep);}
+  h1{font-family:'Fraunces',serif;font-weight:700;font-size:clamp(40px,7vw,68px);margin:8px 0 6px;letter-spacing:-0.01em;}
+  header p.sub{font-family:'Fraunces',serif;font-style:italic;font-weight:500;color:var(--ink-soft);font-size:18px;margin:0 0 30px;}
+
+  .search-row{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+  .search-box{position:relative;width:min(420px,90vw);}
+  .search-box input{
+    width:100%;padding:13px 16px 13px 42px;border:1.5px solid var(--ink);border-radius:3px;
+    background:var(--card);font-family:'Work Sans';font-size:15px;color:var(--ink);
+    box-shadow: var(--shadow);
+  }
+  .search-box input:focus{outline:2px solid var(--mustard);outline-offset:1px;}
+  .search-box svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;stroke:var(--ink-soft);}
+
+  /* Tabs — recipe box dividers */
+  .tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:0;margin:36px 0 4px;border-bottom:2px solid var(--ink);}
+  .tab{
+    font-family:'Space Mono',monospace;font-size:13px;letter-spacing:.05em;text-transform:uppercase;
+    padding:11px 20px;cursor:pointer;background:var(--line);border:2px solid var(--ink);border-bottom:none;
+    margin-right:-2px;position:relative;top:2px;color:var(--ink-soft);transition:.15s;user-select:none;
+    clip-path: polygon(6% 0, 100% 0, 94% 100%, 0% 100%);
+  }
+  .tab:first-child{margin-left:0;}
+  .tab:hover{color:var(--ink);}
+  .tab.active{background:var(--paper);color:var(--ink);font-weight:700;top:0;padding-top:13px;}
+
+  /* Count */
+  .count{text-align:center;font-family:'Space Mono',monospace;font-size:12px;color:var(--ink-soft);margin:18px 0 8px;letter-spacing:.05em;}
+
+  /* Grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;margin-top:20px;}
+  .card{
+    background:var(--card);border:1.5px solid var(--ink);border-radius:2px;padding:22px 20px 20px;
+    box-shadow: var(--shadow); cursor:pointer; position:relative; transition:transform .15s, box-shadow .15s;
+    display:flex;flex-direction:column;
+  }
+  .card:hover{transform:translate(-2px,-3px);box-shadow:5px 6px 0 rgba(38,54,42,0.12);}
+  .card:focus-visible{outline:3px solid var(--mustard);outline-offset:2px;}
+  .catno{position:absolute;top:14px;right:16px;font-family:'Space Mono',monospace;font-size:11px;color:var(--line);font-weight:700;}
+  .card .cat-label{font-family:'Space Mono',monospace;font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);margin-bottom:10px;}
+  .card h3{font-family:'Fraunces',serif;font-size:23px;font-weight:600;margin:0 0 8px;line-height:1.15;padding-right:30px;}
+  .card p.desc{font-size:14px;color:var(--ink-soft);line-height:1.5;margin:0 0 16px;flex-grow:1;}
+  .meta{display:flex;gap:14px;border-top:1px dashed var(--line);padding-top:12px;margin-top:auto;}
+  .meta div{font-family:'Space Mono',monospace;font-size:11.5px;color:var(--ink-soft);display:flex;align-items:center;gap:5px;}
+  .meta svg{width:13px;height:13px;stroke:var(--mustard-deep);flex-shrink:0;}
+
+  .empty{text-align:center;padding:60px 20px;font-family:'Fraunces',serif;font-style:italic;color:var(--ink-soft);font-size:19px;}
+
+  /* Modal */
+  .overlay{position:fixed;inset:0;background:rgba(38,54,42,0.45);display:none;align-items:flex-start;justify-content:center;
+    padding:40px 16px;overflow-y:auto;z-index:50;}
+  .overlay.open{display:flex;}
+  .modal{
+    background:var(--card);max-width:640px;width:100%;border:2px solid var(--ink);border-radius:3px;
+    padding:38px 36px 34px;position:relative;box-shadow:6px 8px 0 rgba(38,54,42,0.18);
+    animation:pop .18s ease;
+  }
+  @keyframes pop{from{transform:translateY(8px);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  .modal-close{position:absolute;top:16px;right:18px;background:none;border:none;font-family:'Space Mono';font-size:22px;cursor:pointer;color:var(--ink-soft);line-height:1;}
+  .modal-close:hover{color:var(--rust);}
+  .modal .cat-label{font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--rust);}
+  .modal h2{font-family:'Fraunces',serif;font-size:34px;font-weight:700;margin:8px 0 10px;padding-right:20px;}
+  .modal .desc{color:var(--ink-soft);font-size:15px;line-height:1.55;margin-bottom:20px;}
+  .modal .meta{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:14px 0;margin-bottom:26px;gap:26px;}
+  .modal .meta div{font-size:12.5px;}
+  .modal-cols{display:grid;grid-template-columns:1fr 1.4fr;gap:30px;}
+  @media (max-width:520px){.modal-cols{grid-template-columns:1fr;}}
+  .modal-section h4{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mustard-deep);margin:0 0 12px;border-bottom:2px solid var(--ink);padding-bottom:6px;}
+  .ing-list{list-style:none;margin:0;padding:0;font-size:14.5px;line-height:1.9;}
+  .ing-list li{display:flex;gap:8px;}
+  .ing-list .qty{font-family:'Space Mono',monospace;font-weight:700;color:var(--ink);min-width:74px;flex-shrink:0;}
+  .step-list{list-style:none;margin:0;padding:0;counter-reset:step;font-size:14.5px;line-height:1.65;}
+  .step-list li{counter-increment:step;position:relative;padding-left:34px;margin-bottom:16px;}
+  .step-list li::before{content:counter(step);position:absolute;left:0;top:-1px;width:23px;height:23px;
+    border:1.5px solid var(--ink);border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:'Space Mono',monospace;font-size:12px;font-weight:700;background:var(--mustard);color:var(--ink);}
+
+  footer{text-align:center;margin-top:60px;font-family:'Space Mono',monospace;font-size:11.5px;color:var(--ink-soft);letter-spacing:.05em;}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important;transition:none !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">A dog-eared kitchen archive</div>
+    <h1>The Recipe Box</h1>
+    <p class="sub">Twelve cards worth keeping flour-dusted and close at hand.</p>
+    <div class="search-row">
+      <div class="search-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="search" type="text" placeholder="Search by dish or ingredient…" autocomplete="off">
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs"></nav>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" style="display:none;">No cards match — try another search.</div>
+
+  <footer>Filed alphabetically by nobody in particular · handle with buttery fingers</footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" id="modal"></div>
+</div>
+
+<script>
+const RECIPES = [
+  {id:1,cat:"Breakfast",title:"Brown Butter Banana Pancakes",desc:"Nutty brown butter folded into the batter turns an ordinary stack into the one people ask for by name.",time:"25 min",servings:"4",difficulty:"Easy",
+    ing:[["4 tbsp","unsalted butter"],["1 1/2 cups","flour"],["2 tbsp","sugar"],["2 tsp","baking powder"],["1/2 tsp","salt"],["1 1/4 cups","milk"],["1","egg"],["2","ripe bananas, mashed"],["1 tsp","vanilla extract"]],
+    steps:["Melt the butter in a light-colored pan over medium heat, swirling until it turns amber and smells nutty. Pour into a bowl to cool slightly.","Whisk flour, sugar, baking powder, and salt together in a large bowl.","In another bowl, whisk milk, egg, mashed banana, vanilla, and the cooled brown butter.","Pour the wet ingredients into the dry and stir just until combined — a few lumps are fine.","Rest the batter 10 minutes while a griddle heats over medium.","Cook 1/4-cup scoops until bubbles form on top, about 2 minutes, then flip and cook 1–2 minutes more."]},
+  {id:2,cat:"Breakfast",title:"Soft Scramble with Chives",desc:"Low heat and constant patience turn ordinary eggs into something closer to custard.",time:"10 min",servings:"2",difficulty:"Easy",
+    ing:[["5","eggs"],["2 tbsp","cream or milk"],["1 tbsp","butter"],["1 tbsp","chives, chopped"],["","salt to taste"]],
+    steps:["Whisk eggs and cream together until fully combined and slightly pale.","Melt butter in a nonstick pan over the lowest heat.","Add the eggs and stir slowly and constantly with a spatula, scraping the bottom.","Remove from heat just before fully set — they'll finish cooking off the burner.","Season with salt, scatter with chives, and serve immediately."]},
+  {id:3,cat:"Breakfast",title:"Overnight Oats, Two Ways",desc:"Prep it before bed and breakfast is already done — one base, two toppings to keep the week interesting.",time:"5 min + overnight",servings:"2",difficulty:"Easy",
+    ing:[["1 cup","rolled oats"],["1 cup","milk of choice"],["1/2 cup","yogurt"],["1 tbsp","honey or maple"],["1/2 tsp","cinnamon"],["","toppings: berries, cocoa, nut butter"]],
+    steps:["Stir oats, milk, yogurt, honey, and cinnamon together in a jar or container.","Divide between two jars if making two flavors, and stir in extra toppings now if desired.","Cover and refrigerate at least 6 hours, or overnight.","Stir before eating and top with fresh fruit, cocoa, or a spoon of nut butter."]},
+
+  {id:4,cat:"Mains",title:"Weeknight Garlic Butter Chicken",desc:"One pan, one pop of garlic butter at the end, and dinner's on the table before you've finished setting it.",time:"30 min",servings:"4",difficulty:"Easy",
+    ing:[["4","chicken thighs, boneless"],["1 tsp","salt"],["1/2 tsp","black pepper"],["2 tbsp","olive oil"],["4 tbsp","butter"],["5 cloves","garlic, minced"],["2 tbsp","lemon juice"],["2 tbsp","parsley, chopped"]],
+    steps:["Season chicken thighs with salt and pepper on both sides.","Heat oil in a skillet over medium-high and sear the chicken 6–7 minutes per side until golden and cooked through. Remove and set aside.","Lower heat to medium, add butter and garlic, and cook 45 seconds until fragrant, not browned.","Stir in lemon juice, scraping up any browned bits from the pan.","Return the chicken to the pan, spoon the garlic butter over the top, and finish with parsley."]},
+  {id:5,cat:"Mains",title:"Weeknight Tomato Basil Pasta",desc:"A jar of good tomatoes, a fistful of basil, and pasta water do most of the work here.",time:"25 min",servings:"4",difficulty:"Easy",
+    ing:[["1 lb","pasta"],["3 tbsp","olive oil"],["4 cloves","garlic, sliced"],["28 oz","canned crushed tomatoes"],["1/2 tsp","chili flakes"],["1 cup","basil leaves, torn"],["","parmesan, salt, pepper to taste"]],
+    steps:["Bring a large pot of salted water to a boil and cook pasta until just shy of al dente. Reserve 1 cup pasta water.","Warm olive oil in a wide pan, add garlic and chili flakes, and cook 1 minute until fragrant.","Add crushed tomatoes, a pinch of salt, and simmer 12–15 minutes, stirring occasionally.","Add the drained pasta to the sauce along with a splash of pasta water, tossing to coat and finish cooking, about 2 minutes.","Remove from heat, stir in torn basil, and top with parmesan."]},
+  {id:6,cat:"Mains",title:"Sheet-Pan Salmon & Vegetables",desc:"Everything roasts together on one tray, so there's barely anything to wash when it's done.",time:"30 min",servings:"3",difficulty:"Easy",
+    ing:[["3","salmon fillets"],["2 cups","broccoli florets"],["1","red bell pepper, sliced"],["3 tbsp","olive oil"],["2 cloves","garlic, minced"],["1","lemon, sliced"],["","salt, pepper, paprika to taste"]],
+    steps:["Preheat oven to 425°F (220°C) and line a sheet pan.","Toss broccoli and pepper with 2 tbsp oil, garlic, salt, and pepper; spread on the pan and roast 8 minutes.","Push vegetables to the sides, add salmon fillets, brush with remaining oil, and season with salt, pepper, and paprika.","Top salmon with lemon slices and roast 10–12 minutes more, until the salmon flakes easily.","Serve straight from the pan."]},
+  {id:7,cat:"Mains",title:"Red Lentil & Coconut Curry",desc:"A pantry curry that simmers itself into something rich enough to forget it started from dried lentils.",time:"35 min",servings:"4",difficulty:"Medium",
+    ing:[["1 tbsp","coconut oil"],["1","onion, diced"],["3 cloves","garlic, minced"],["1 tbsp","ginger, grated"],["2 tbsp","curry powder"],["1 cup","red lentils, rinsed"],["14 oz","canned coconut milk"],["2 cups","vegetable stock"],["2 cups","spinach"],["","salt, lime to taste"]],
+    steps:["Warm coconut oil in a pot over medium heat and cook onion until soft, about 5 minutes.","Add garlic, ginger, and curry powder, stirring 1 minute until fragrant.","Add lentils, coconut milk, and stock; bring to a simmer.","Cook uncovered 18–20 minutes, stirring occasionally, until lentils are soft and the curry has thickened.","Stir in spinach until wilted, then season with salt and a squeeze of lime."]},
+
+  {id:8,cat:"Desserts",title:"Brown Sugar Blondies",desc:"Chewy at the edges, fudgy in the middle, and built entirely around brown sugar's deep caramel note.",time:"40 min",servings:"9",difficulty:"Easy",
+    ing:[["10 tbsp","butter, melted"],["1 1/2 cups","brown sugar"],["1","egg + 1 yolk"],["2 tsp","vanilla extract"],["1 3/4 cups","flour"],["1/2 tsp","baking powder"],["1/2 tsp","salt"],["3/4 cup","chocolate chips"]],
+    steps:["Preheat oven to 350°F (175°C) and line an 8x8 pan with parchment.","Whisk melted butter and brown sugar together until smooth.","Whisk in egg, yolk, and vanilla until glossy.","Fold in flour, baking powder, and salt just until no streaks remain, then fold in chocolate chips.","Spread into the pan and bake 24–28 minutes, until the edges pull from the pan and the center is just set.","Cool completely before cutting."]},
+  {id:9,cat:"Desserts",title:"No-Churn Vanilla Bean Ice Cream",desc:"No machine, no fuss — whipped cream and sweetened condensed milk do all the freezing work for you.",time:"15 min + freeze",servings:"8",difficulty:"Easy",
+    ing:[["2 cups","heavy cream"],["14 oz","sweetened condensed milk"],["1","vanilla bean, scraped (or 2 tsp extract)"],["1/4 tsp","salt"]],
+    steps:["Whip the heavy cream to stiff peaks in a large bowl.","In a separate bowl, stir condensed milk, vanilla, and salt together.","Fold the whipped cream into the condensed milk mixture in three additions, keeping it airy.","Pour into a loaf pan, smooth the top, and freeze at least 6 hours, or overnight."]},
+  {id:10,cat:"Desserts",title:"Classic Lemon Bars",desc:"A short, buttery crust under a sharp, sunny curd — the kind of dessert that always disappears first.",time:"55 min",servings:"12",difficulty:"Medium",
+    ing:[["1 cup","flour"],["1/4 cup","powdered sugar"],["1/2 cup","cold butter, cubed"],["4","eggs"],["1 1/2 cups","sugar"],["2/3 cup","lemon juice"],["1/4 cup","flour (for filling)"],["","powdered sugar, for dusting"]],
+    steps:["Preheat oven to 350°F (175°C). Pulse flour, powdered sugar, and cold butter until it resembles coarse crumbs.","Press into a lined 9x9 pan and bake 18–20 minutes until light gold.","Whisk eggs, sugar, lemon juice, and flour together until smooth.","Pour the filling over the warm crust and bake 20–22 minutes more, until the center is just set.","Cool completely, then chill 1 hour before slicing. Dust with powdered sugar to serve."]},
+  {id:11,cat:"Desserts",title:"Skillet Chocolate Chip Cookie",desc:"One giant cookie, baked in a skillet, meant to be attacked with spoons straight from the oven.",time:"35 min",servings:"6",difficulty:"Easy",
+    ing:[["1/2 cup","butter, softened"],["1/2 cup","brown sugar"],["1/4 cup","sugar"],["1","egg"],["1 tsp","vanilla extract"],["1 1/4 cups","flour"],["1/2 tsp","baking soda"],["1/4 tsp","salt"],["3/4 cup","chocolate chips"]],
+    steps:["Preheat oven to 350°F (175°C) and grease a 9-inch oven-safe skillet.","Cream butter and both sugars together until fluffy.","Beat in egg and vanilla.","Mix in flour, baking soda, and salt until just combined, then fold in chocolate chips.","Press the dough into the skillet and bake 20–24 minutes, until the edges are golden and the center is just set.","Let cool 10 minutes before digging in."]},
+  {id:12,cat:"Desserts",title:"Spiced Poached Pears",desc:"Pears simmered in spiced wine until they turn a deep garnet — an easy dessert that looks far fancier than it is.",time:"45 min",servings:"4",difficulty:"Easy",
+    ing:[["4","firm pears, peeled"],["2 cups","red wine"],["1/2 cup","sugar"],["1","cinnamon stick"],["3","cloves"],["1","orange, peel only"]],
+    steps:["Combine wine, sugar, cinnamon, cloves, and orange peel in a pot large enough to hold the pears upright.","Bring to a simmer, stirring to dissolve the sugar.","Stand the pears in the liquid, cover, and simmer 25–30 minutes, turning occasionally, until tender.","Remove the pears and simmer the liquid uncovered 10 minutes more to reduce into a syrup.","Spoon the syrup over the pears to serve, warm or chilled."]}
+];
+
+const CATS = ["All", "Breakfast", "Mains", "Desserts"];
+let activeCat = "All";
+let query = "";
+
+const tabsEl = document.getElementById('tabs');
+const gridEl = document.getElementById('grid');
+const countEl = document.getElementById('count');
+const emptyEl = document.getElementById('empty');
+const overlay = document.getElementById('overlay');
+const modal = document.getElementById('modal');
+
+function timeIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>';}
+function servIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a2 2 0 0 0 2 2h0a2 2 0 0 0 2-2V3M8 11v10M17 3c-1.5 0-3 1.5-3 4s1.5 4 3 4M17 3v18"/></svg>';}
+function diffIcon(){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>';}
+
+function renderTabs(){
+  tabsEl.innerHTML = CATS.map(c => `<div class="tab ${c===activeCat?'active':''}" data-cat="${c}">${c}</div>`).join('');
+  tabsEl.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+    activeCat = t.dataset.cat; renderTabs(); renderGrid();
+  }));
+}
+
+function filtered(){
+  return RECIPES.filter(r => {
+    const catOk = activeCat === "All" || r.cat === activeCat;
+    const q = query.trim().toLowerCase();
+    const qOk = !q || r.title.toLowerCase().includes(q) || r.desc.toLowerCase().includes(q) ||
+      r.ing.some(([,name]) => name.toLowerCase().includes(q));
+    return catOk && qOk;
+  });
+}
+
+function renderGrid(){
+  const list = filtered();
+  countEl.textContent = `${list.length} card${list.length !== 1 ? 's' : ''} on file`;
+  emptyEl.style.display = list.length ? 'none' : 'block';
+  gridEl.innerHTML = list.map(r => `
+    <div class="card" tabindex="0" data-id="${r.id}">
+      <div class="catno">No. ${String(r.id).padStart(3,'0')}</div>
+      <div class="cat-label">${r.cat}</div>
+      <h3>${r.title}</h3>
+      <p class="desc">${r.desc}</p>
+      <div class="meta">
+        <div>${timeIcon()} ${r.time}</div>
+        <div>${servIcon()} ${r.servings}</div>
+        <div>${diffIcon()} ${r.difficulty}</div>
+      </div>
+    </div>
+  `).join('');
+  gridEl.querySelectorAll('.card').forEach(c => {
+    c.addEventListener('click', () => openModal(Number(c.dataset.id)));
+    c.addEventListener('keydown', e => { if(e.key === 'Enter') openModal(Number(c.dataset.id)); });
+  });
+}
+
+function openModal(id){
+  const r = RECIPES.find(x => x.id === id);
+  modal.innerHTML = `
+    <button class="modal-close" aria-label="Close">×</button>
+    <div class="cat-label">${r.cat} · No. ${String(r.id).padStart(3,'0')}</div>
+    <h2>${r.title}</h2>
+    <p class="desc">${r.desc}</p>
+    <div class="meta">
+      <div>${timeIcon()} ${r.time}</div>
+      <div>${servIcon()} Serves ${r.servings}</div>
+      <div>${diffIcon()} ${r.difficulty}</div>
+    </div>
+    <div class="modal-cols">
+      <div class="modal-section">
+        <h4>Ingredients</h4>
+        <ul class="ing-list">
+          ${r.ing.map(([qty,name]) => `<li><span class="qty">${qty}</span><span>${name}</span></li>`).join('')}
+        </ul>
+      </div>
+      <div class="modal-section">
+        <h4>Method</h4>
+        <ol class="step-list">
+          ${r.steps.map(s => `<li>${s}</li>`).join('')}
+        </ol>
+      </div>
+    </div>
+  `;
+  overlay.classList.add('open');
+  modal.querySelector('.modal-close').addEventListener('click', closeModal);
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+}
+overlay.addEventListener('click', e => { if(e.target === overlay) closeModal(); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeModal(); });
+
+document.getElementById('search').addEventListener('input', e => {
+  query = e.target.value; renderGrid();
+});
+
+renderTabs();
+renderGrid();
+</script>
+</body>
+</html>
